@@ -18,8 +18,9 @@ section{margin-bottom:28px}
   transition:background .2s,transform .2s,border-color .2s}
 .card:hover,.card:focus-within{background:var(--cardh);transform:translateY(-2px);border-color:rgba(255,255,255,.35);outline:none}
 .open{color:inherit;text-decoration:none;outline:none}
-.open::after{content:"";position:absolute;inset:0;border-radius:inherit}
-.link{position:relative;color:inherit;text-decoration:none}
+/* z-index: the faded description is painted above a plain overlay and would swallow the click */
+.open::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.link{position:relative;z-index:2;color:inherit;text-decoration:none}
 .link::before{content:"";position:absolute;inset:-8px -3px}
 .link:hover,.link:focus-visible{background:var(--cardh);border-color:#fff;outline:none}
 .icon{font-size:2.2rem;line-height:1;flex:none}

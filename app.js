@@ -2,8 +2,9 @@
   var USER = 'neckfors', HUB = USER + '.github.io';
   var games = document.getElementById('games'), apps = document.getElementById('apps');
   var ICONS = { tower: '🏰', life: '❤️', math: '🚀', alarm: '⏰', book: '📚', rocket: '🚀', maze: '🌀', blaster: '⌨️', random: '🎲', dice: '🎲', deck: '🃏', puzzle: '🧩' };
-  // Apps and games with their own icon in icons/<repo>.png (the same one they are installed with); others get an emoji.
-  var PICS = ['alarm-clock-releases', 'bookshelf', 'fantasy-tower-defense', 'life-counter', 'math-clicker', 'midi-recorder', 'randomizer', 'sliding-puzzle', 'type-blaster', 'wallpaper-fx-screensaver'];
+  // Apps with a web page get their icon from that page (findIcon). The pictures in icons/<repo>.png are for apps
+  // without one, and are shown while the page's own icon loads; others get an emoji.
+  var PICS = ['alarm-clock-releases', 'bookshelf', 'fantasy-tower-defense', 'life-counter', 'math-clicker', 'randomizer', 'sliding-puzzle', 'type-blaster', 'wallpaper-fx-screensaver'];
   function iconHtml(n) {
     return PICS.indexOf(n) > -1 ? '<img class="icon" src="icons/' + n + '.png" alt="" width="48" height="48">' : '<span class="icon">' + icon(n) + '</span>';
   }
@@ -30,6 +31,49 @@
         '<span class="tags">' + web + apk + win + about + '</span><span class="go">›</span></div>';
     }).join('') || '<p class="msg">Nothing here yet.</p>';
   }
+  // The icons a page declares, best first: the one it is installed with (manifest), then the touch icon, then the tab icon.
+  function pageIcons(url) {
+    return fetch(url).then(function (res) {
+      if (!res.ok) throw 0;
+      return res.text().then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var links = function (selector) {
+          return Array.prototype.map.call(doc.querySelectorAll(selector), function (l) { return new URL(l.getAttribute('href'), res.url).href; });
+        };
+        var tab = links('link[rel~="icon"][href]');
+        // an .svg or the last (usually largest) tab icon first
+        tab.reverse().sort(function (a, b) { return /svg/.test(b) - /svg/.test(a); });
+        var rest = links('link[rel="apple-touch-icon"][href]').concat(tab);
+        var manifest = links('link[rel="manifest"][href]')[0];
+        if (!manifest) return rest;
+        return fetch(manifest).then(function (m) {
+          return m.json().then(function (json) { return manifestIcons(json, m.url).concat(rest); });
+        }).catch(function () { return rest; });
+      });
+    });
+  }
+  function manifestIcons(json, base) {
+    var size = function (i) { return /any/.test(i.sizes) ? 9999 : parseInt(i.sizes, 10) || 0; };
+    return (json.icons || []).filter(function (i) { return i.src && (!i.purpose || /any/.test(i.purpose)); })
+      .sort(function (a, b) { return size(b) - size(a); })
+      .map(function (i) { return new URL(i.src, base).href; });
+  }
+  // Puts the first icon that loads on the app's row.
+  function showIcon(r, urls) {
+    if (!urls.length) return;
+    var img = new Image(48, 48);
+    img.className = 'icon';
+    img.alt = '';
+    img.onload = function () {
+      var old = document.querySelector('.card[data-repo="' + r.name + '"] .icon');
+      if (old) old.replaceWith(img);
+    };
+    img.onerror = function () { showIcon(r, urls.slice(1)); };
+    img.src = urls[0];
+  }
+  function findIcon(r) {
+    pageIcons(urlOf(r)).then(function (urls) { showIcon(r, urls); }).catch(function () {}); // keeps what is shown
+  }
   var NO_INSTALL = ['type-blaster'];
   function markInstallable(r) {
     if (NO_INSTALL.indexOf(r.name) > -1) return;
@@ -52,7 +96,9 @@
       var isGame = function (r) { return (r.topics || []).indexOf('game') > -1; };
       games.innerHTML = cards(repos.filter(isGame), 'Web');
       apps.innerHTML = cards(repos.filter(function (r) { return !isGame(r); }), 'Web');
-      repos.filter(function (r) { return r.has_pages; }).forEach(markInstallable);
+      var web = repos.filter(function (r) { return r.has_pages; });
+      web.forEach(markInstallable);
+      web.forEach(findIcon);
     })
     .catch(function () { games.innerHTML = '<p class="msg">Could not load the list. Try again in a minute.</p>'; });
 })();
