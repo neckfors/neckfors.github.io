@@ -3,12 +3,12 @@
   var games = document.getElementById('games'), apps = document.getElementById('apps');
   var ICONS = { tower: '🏰', life: '❤️', math: '🚀', alarm: '⏰', book: '📚', rocket: '🚀', maze: '🌀', blaster: '⌨️', random: '🎲', dice: '🎲', deck: '🃏', puzzle: '🧩' };
   // Apps and games with their own icon in icons/<repo>.png (the same one they are installed with); others get an emoji.
-  var PICS = ['alarm-clock-releases', 'bookshelf', 'fantasy-tower-defense', 'life-counter', 'math-clicker', 'randomizer', 'sliding-puzzle', 'type-blaster', 'wallpaper-fx-screensaver'];
+  var PICS = ['alarm-clock-releases', 'bookshelf', 'fantasy-tower-defense', 'life-counter', 'math-clicker', 'midi-recorder', 'randomizer', 'sliding-puzzle', 'type-blaster', 'wallpaper-fx-screensaver'];
   function iconHtml(n) {
     return PICS.indexOf(n) > -1 ? '<img class="icon" src="icons/' + n + '.png" alt="" width="48" height="48">' : '<span class="icon">' + icon(n) + '</span>';
   }
   function icon(n) { for (var k in ICONS) if (n.indexOf(k) > -1) return ICONS[k]; return '🎮'; }
-  var NAMES = { 'wallpaper-fx-screensaver': 'Wallpaper FX' };
+  var NAMES = { 'midi-recorder': 'MIDI Recorder', 'wallpaper-fx-screensaver': 'Wallpaper FX' };
   function pretty(n) { return NAMES[n] || n.replace(/-releases$/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
   function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
   function hasApk(r) { return (r.topics || []).indexOf('apk') > -1; }
