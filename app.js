@@ -4,7 +4,7 @@
   var ICONS = { tower: '🏰', life: '❤️', math: '🚀', alarm: '⏰', book: '📚', rocket: '🚀', maze: '🌀', blaster: '⌨️', random: '🎲', dice: '🎲', deck: '🃏', puzzle: '🧩' };
   // Apps with a web page get their icon from that page (findIcon). The pictures in icons/<repo>.png are for apps
   // without one, and are shown while the page's own icon loads; others get an emoji.
-  var PICS = ['alarm-clock-releases', 'bookshelf', 'fantasy-tower-defense', 'life-counter', 'math-clicker', 'randomizer', 'sliding-puzzle', 'type-blaster', 'wallpaper-fx-screensaver'];
+  var PICS = ['alarm-clock-releases', 'alert', 'bookshelf', 'fantasy-tower-defense', 'life-counter', 'math-clicker', 'randomizer', 'sliding-puzzle', 'type-blaster', 'wallpaper-fx-screensaver'];
   function iconHtml(n) {
     return PICS.indexOf(n) > -1 ? '<img class="icon" src="icons/' + n + '.png" alt="" width="48" height="48">' : '<span class="icon">' + icon(n) + '</span>';
   }
